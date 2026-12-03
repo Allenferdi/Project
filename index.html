@@ -777,6 +777,7 @@
 
     const WA_NUMBER = "6287868768631";
     let zIndexCounter = 20;
+    let activeWinId = "about";
 
     // SVG Icon Map
     const ICONS = {
@@ -822,13 +823,16 @@
       if (!win) return;
       win.classList.add("active");
       focusWindow(id);
-      updateDockIndicators();
     }
 
     function closeWindow(id) {
       const win = document.getElementById(`win-${id}`);
       if (!win) return;
       win.classList.remove("active");
+      if (activeWinId === id) {
+        const remaining = Array.from(document.querySelectorAll(".window.active"));
+        activeWinId = remaining.length ? remaining[remaining.length - 1].id.replace("win-", "") : null;
+      }
       updateDockIndicators();
     }
 
@@ -837,6 +841,8 @@
       if (!win) return;
       zIndexCounter++;
       win.style.zIndex = zIndexCounter;
+      activeWinId = id;
+      updateDockIndicators();
     }
 
     function toggleMaximize(winId) {
@@ -847,8 +853,7 @@
     function updateDockIndicators() {
       document.querySelectorAll(".dock-item").forEach(item => {
         const target = item.getAttribute("data-target");
-        const win = document.getElementById(`win-${target}`);
-        if (win && win.classList.contains("active")) {
+        if (target === activeWinId) {
           item.classList.add("open");
         } else {
           item.classList.remove("open");
