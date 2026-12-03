@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Allen Ferdiansyah — Personal OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #0b111a;
+      --bg-gradient: radial-gradient(circle at 20% 20%, #16263d 0%, #0b111a 60%, #070b11 100%);
+      --grid-color: rgba(148, 163, 184, 0.06);
+      --glass-bg: rgba(20, 29, 43, 0.72);
+      --glass-header: rgba(15, 22, 34, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-hover: rgba(255, 255, 255, 0.08);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --shadow-win: 0 24px 60px rgba(0, 0, 0, 0.55);
+      --dock-bg: rgba(15, 23, 42, 0.72);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #e2e8f0;
+      --bg-gradient: radial-gradient(circle at 20% 20%, #f8fafc 0%, #e2e8f0 60%, #cbd5e1 100%);
+      --grid-color: rgba(15, 23, 42, 0.06);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-header: rgba(241, 245, 249, 0.9);
+      --glass-border: rgba(15, 23, 42, 0.12);
+      --card-bg: rgba(15, 23, 42, 0.04);
+      --card-hover: rgba(15, 23, 42, 0.08);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --shadow-win: 0 20px 50px rgba(15, 23, 42, 0.16);
+      --dock-bg: rgba(255, 255, 255, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px),
+        var(--bg-gradient);
+      background-size: 44px 44px, 44px 44px, 100% 100%;
+      color: var(--text-primary);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      user-select: none;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Top Menu Bar */
+    .menubar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
+      background: var(--glass-header);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      font-size: 12.5px;
+      z-index: 1000;
+    }
+
+    .menubar-left, .menubar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .menu-item {
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: 0.2s;
+    }
+
+    .menu-item:hover {
+      color: var(--text-primary);
+      background: var(--card-hover);
+    }
+
+    .status-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+    }
+
+    .theme-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+    }
+
+    .theme-btn:hover {
+      background: var(--card-hover);
+    }
+
+    #clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    /* Desktop Area */
+    .desktop {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 32px);
+      margin-top: 32px;
+      padding: 20px;
+    }
+
+    /* Right Desktop Folders */
+    .desktop-folders {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 5;
+    }
+
+    .folder-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 88px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+    }
+
+    .folder-item:hover {
+      background: var(--card-hover);
+    }
+
+    .folder-icon {
+      width: 48px;
+      height: 40px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
+    }
+
+    .folder-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text-primary);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      word-break: break-word;
+    }
+
+    [data-theme="light"] .folder-label {
+      text-shadow: none;
+    }
+
+    /* MacBook Floating Window */
+    .window {
+      position: absolute;
+      top: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(780px, calc(100vw - 160px));
+      height: min(520px, calc(100vh - 140px));
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-win);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 10;
+      transition: width 0.2s, height 0.2s;
+    }
+
+    .window.active {
+      display: flex;
+      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .window.maximized {
+      top: 8px !important;
+      left: 8px !important;
+      transform: none !important;
+      width: calc(100vw - 16px) !important;
+      height: calc(100vh - 105px) !important;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateX(-50%) scale(0.96); }
+      to { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    .window-header {
+      height: 38px;
+      min-height: 38px;
+      background: var(--glass-header);
+      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      cursor: grab;
+    }
+
+    .window-header:active {
+      cursor: grabbing;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tl {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+    }
+
+    .tl-close { background: #ff5f56; }
+    .tl-min { background: #ffbd2e; }
+    .tl-max { background: #27c93f; }
+
+    .window-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Scrollable Window Content */
+    .window-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      user-select: text;
+      line-height: 1.6;
+    }
+
+    .window-body::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .window-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .window-body::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 99px;
+    }
+
+    .window-body::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Profile Layout */
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .avatar {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 2px solid var(--glass-border);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .hero-text h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .hero-headline {
+      color: var(--accent);
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .hero-loc {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .bio-box {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      padding: 16px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 18px;
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--card-bg);
+      color: var(--text-primary);
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--card-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #09111e;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    /* Cards & Sections */
+    .section-title {
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin: 20px 0 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.2s;
+    }
+
+    .item-card:hover {
+      background: var(--card-hover);
+    }
+
+    .item-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .item-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    .item-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      white-space: pre-line;
+    }
+
+    .cv-entry {
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+    }
+
+    .cv-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .cv-period {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--accent);
+    }
+
+    /* Floating Dock */
+    .dock-wrapper {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 900;
+    }
+
+    .dock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    }
+
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: transform 0.18s ease, background 0.18s ease;
+      position: relative;
+    }
+
+    .dock-item:hover {
+      transform: translateY(-5px) scale(1.06);
+      background: var(--card-hover);
+    }
+
+    .dock-item.open::after {
+      content: '';
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      bottom: 1px;
+    }
+
+    .dock-icon {
+      width: 24px;
+      height: 24px;
+      color: var(--accent);
+    }
+
+    .dock-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .loader {
+      text-align: center;
+      padding: 40px 10px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 720px) {
+      .menubar-left .menu-item { display: none; }
+      .status-pill { display: none; }
+      .desktop-folders {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+      .folder-item { width: 76px; }
+      .window {
+        top: 105px;
+        width: calc(100vw - 24px);
+        height: calc(100vh - 210px);
+      }
+      .window-body { padding: 16px; }
+      .dock { gap: 4px; padding: 6px 10px; }
+      .dock-item { padding: 5px 7px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Menu Bar -->
+  <header class="menubar">
+    <div class="menubar-left">
+      <div class="brand-logo" onclick="openWindow('about')">
+        <span class="brand-dot"></span>
+        <span id="nav-name">Allen Ferdiansyah</span>
+      </div>
+      <span class="menu-item" onclick="openWindow('about')">Profil</span>
+      <span class="menu-item" onclick="openWindow('cv')">CV</span>
+      <span class="menu-item" onclick="openWindow('jasa')">Jasa</span>
+      <span class="menu-item" onclick="openWindow('tools')">Tools</span>
+      <span class="menu-item" onclick="openWindow('karya')">Galeri Karya</span>
+    </div>
+    <div class="menubar-right">
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        <span id="nav-status">Open to Work</span>
+      </div>
+      <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">☀️ Light</button>
+      <span id="clock">--:--</span>
+    </div>
+  </header>
+
+  <!-- Desktop Workspace -->
+  <main class="desktop" id="desktop">
+
+    <!-- Right Desktop Folders -->
+    <aside class="desktop-folders">
+      <div class="folder-item" onclick="openWindow('cv')">
+        <div class="folder-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="44" height="44"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </div>
+        <span class="folder-label">CV Allen</span>
+      </div>
+
+      <div class="folder-item" onclick="openWindow('jasa')">
+        <div class="folder-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="44" height="44"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </div>
+        <span class="folder-label">Layanan & Jasa</span>
+      </div>
+
+      <div class="folder-item" onclick="openWindow('tools')">
+        <div class="folder-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="44" height="44"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </div>
+        <span class="folder-label">Tools</span>
+      </div>
+
+      <div class="folder-item" onclick="openWindow('karya')">
+        <div class="folder-icon">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="44" height="44"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </div>
+        <span class="folder-label">Galeri Karya</span>
+      </div>
+    </aside>
+
+    <!-- Windows -->
+    <section class="window active" id="win-about" onmousedown="focusWindow('about')">
+      <div class="window-header" onmousedown="startDrag(event, 'win-about')">
+        <div class="traffic-lights">
+          <button class="tl tl-close" onclick="closeWindow('about')" title="Tutup"></button>
+          <button class="tl tl-min" onclick="closeWindow('about')" title="Minimalkan"></button>
+          <button class="tl tl-max" onclick="toggleMaximize('win-about')" title="Perbesar"></button>
+        </div>
+        <span class="window-title">Profil — Allen_OS</span>
+        <span style="width:44px"></span>
+      </div>
+      <div class="window-body" id="body-about">
+        <div class="loader">Memuat data dari Google Sheets...</div>
+      </div>
+    </section>
+
+    <section class="window" id="win-cv" onmousedown="focusWindow('cv')">
+      <div class="window-header" onmousedown="startDrag(event, 'win-cv')">
+        <div class="traffic-lights">
+          <button class="tl tl-close" onclick="closeWindow('cv')"></button>
+          <button class="tl tl-min" onclick="closeWindow('cv')"></button>
+          <button class="tl tl-max" onclick="toggleMaximize('win-cv')"></button>
+        </div>
+        <span class="window-title">CV_Allen_Ferdiansyah.app</span>
+        <span style="width:44px"></span>
+      </div>
+      <div class="window-body" id="body-cv">
+        <div class="loader">Memuat Curriculum Vitae...</div>
+      </div>
+    </section>
+
+    <section class="window" id="win-jasa" onmousedown="focusWindow('jasa')">
+      <div class="window-header" onmousedown="startDrag(event, 'win-jasa')">
+        <div class="traffic-lights">
+          <button class="tl tl-close" onclick="closeWindow('jasa')"></button>
+          <button class="tl tl-min" onclick="closeWindow('jasa')"></button>
+          <button class="tl tl-max" onclick="toggleMaximize('win-jasa')"></button>
+        </div>
+        <span class="window-title">Layanan_&_Jasa — Finder</span>
+        <span style="width:44px"></span>
+      </div>
+      <div class="window-body" id="body-jasa">
+        <div class="loader">Memuat katalog jasa...</div>
+      </div>
+    </section>
+
+    <section class="window" id="win-tools" onmousedown="focusWindow('tools')">
+      <div class="window-header" onmousedown="startDrag(event, 'win-tools')">
+        <div class="traffic-lights">
+          <button class="tl tl-close" onclick="closeWindow('tools')"></button>
+          <button class="tl tl-min" onclick="closeWindow('tools')"></button>
+          <button class="tl tl-max" onclick="toggleMaximize('win-tools')"></button>
+        </div>
+        <span class="window-title">Tools_&_Projects — Finder</span>
+        <span style="width:44px"></span>
+      </div>
+      <div class="window-body" id="body-tools">
+        <div class="loader">Memuat daftar tools & proyek...</div>
+      </div>
+    </section>
+
+    <section class="window" id="win-karya" onmousedown="focusWindow('karya')">
+      <div class="window-header" onmousedown="startDrag(event, 'win-karya')">
+        <div class="traffic-lights">
+          <button class="tl tl-close" onclick="closeWindow('karya')"></button>
+          <button class="tl tl-min" onclick="closeWindow('karya')"></button>
+          <button class="tl tl-max" onclick="toggleMaximize('win-karya')"></button>
+        </div>
+        <span class="window-title">Galeri_Karya — Finder</span>
+        <span style="width:44px"></span>
+      </div>
+      <div class="window-body" id="body-karya">
+        <div class="loader">Memuat galeri karya & partitur...</div>
+      </div>
+    </section>
+
+    <section class="window" id="win-contact" onmousedown="focusWindow('contact')">
+      <div class="window-header" onmousedown="startDrag(event, 'win-contact')">
+        <div class="traffic-lights">
+          <button class="tl tl-close" onclick="closeWindow('contact')"></button>
+          <button class="tl tl-min" onclick="closeWindow('contact')"></button>
+          <button class="tl tl-max" onclick="toggleMaximize('win-contact')"></button>
+        </div>
+        <span class="window-title">Contact — Connect</span>
+        <span style="width:44px"></span>
+      </div>
+      <div class="window-body" id="body-contact">
+        <div class="loader">Memuat tautan kontak...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Dock -->
+  <div class="dock-wrapper">
+    <nav class="dock" id="floatingDock"></nav>
+  </div>
+
+  <script>
+    // Konfigurasi Link CSV Google Sheets
+    const SHEETS = {
+      profil: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=488825188&single=true&output=csv",
+      cv: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=823957686&single=true&output=csv",
+      jasa: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=1928605974&single=true&output=csv",
+      tools: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=960323435&single=true&output=csv",
+      karya: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=1414631310&single=true&output=csv",
+      contact: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=1111752799&single=true&output=csv",
+      dock: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=1941173090&single=true&output=csv"
+    };
+
+    const WA_NUMBER = "6287868768631";
+    let zIndexCounter = 20;
+
+    // SVG Icon Map
+    const ICONS = {
+      user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>`,
+      "file-text": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>`,
+      briefcase: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`,
+      code: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+      folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`,
+      mail: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>`,
+      link: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>`
+    };
+
+    // Theme Switcher
+    function toggleTheme() {
+      const html = document.documentElement;
+      const btn = document.getElementById("themeToggle");
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      btn.textContent = isDark ? "🌙 Dark" : "☀️ Light";
+      localStorage.setItem("allen_os_theme", isDark ? "light" : "dark");
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem("allen_os_theme");
+      if (saved) {
+        document.documentElement.setAttribute("data-theme", saved);
+        document.getElementById("themeToggle").textContent = saved === "light" ? "🌙 Dark" : "☀️ Light";
+      }
+    })();
+
+    // Real-time Clock
+    function updateClock() {
+      const now = new Date();
+      const opts = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+      document.getElementById("clock").textContent = now.toLocaleDateString("id-ID", opts);
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Window Management
+    function openWindow(id) {
+      const win = document.getElementById(`win-${id}`);
+      if (!win) return;
+      win.classList.add("active");
+      focusWindow(id);
+      updateDockIndicators();
+    }
+
+    function closeWindow(id) {
+      const win = document.getElementById(`win-${id}`);
+      if (!win) return;
+      win.classList.remove("active");
+      updateDockIndicators();
+    }
+
+    function focusWindow(id) {
+      const win = document.getElementById(`win-${id}`);
+      if (!win) return;
+      zIndexCounter++;
+      win.style.zIndex = zIndexCounter;
+    }
+
+    function toggleMaximize(winId) {
+      const win = document.getElementById(winId);
+      win.classList.toggle("maximized");
+    }
+
+    function updateDockIndicators() {
+      document.querySelectorAll(".dock-item").forEach(item => {
+        const target = item.getAttribute("data-target");
+        const win = document.getElementById(`win-${target}`);
+        if (win && win.classList.contains("active")) {
+          item.classList.add("open");
+        } else {
+          item.classList.remove("open");
+        }
+      });
+    }
+
+    // Draggable Window
+    let dragEl = null, offsetX = 0, offsetY = 0;
+    function startDrag(e, winId) {
+      if (e.target.classList.contains("tl")) return;
+      dragEl = document.getElementById(winId);
+      if (dragEl.classList.contains("maximized")) return;
+      focusWindow(winId.replace("win-", ""));
+      const rect = dragEl.getBoundingClientRect();
+      dragEl.style.transform = "none";
+      dragEl.style.left = rect.left + "px";
+      dragEl.style.top = (rect.top - 32) + "px";
+      offsetX = e.clientX - rect.left;
+      offsetY = e.clientY - rect.top;
+    }
+
+    document.addEventListener("mousemove", (e) => {
+      if (!dragEl) return;
+      const x = Math.max(0, Math.min(window.innerWidth - dragEl.offsetWidth, e.clientX - offsetX));
+      const y = Math.max(0, Math.min(window.innerHeight - 90, e.clientY - offsetY - 32));
+      dragEl.style.left = x + "px";
+      dragEl.style.top = y + "px";
+    });
+
+    document.addEventListener("mouseup", () => { dragEl = null; });
+
+    // Robust CSV Parser (supports quoted newlines & commas)
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], val = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(val.trim()); val = ""; }
+        else if ((ch === '\n' || (ch === '\r' && next === '\n')) && !inQuotes) {
+          if (ch === '\r') i++;
+          row.push(val.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = []; val = "";
+        } else { val += ch; }
+      }
+      if (val !== "" || row.length > 0) {
+        row.push(val.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      const headers = rows.shift() || [];
+      return rows.map(r => {
+        const obj = {};
+        headers.forEach((h, idx) => obj[h] = r[idx] || "");
+        return obj;
+      });
+    }
+
+    async function fetchSheet(url) {
+      const res = await fetch(url);
+      const txt = await res.text();
+      return parseCSV(txt);
+    }
+
+    // Renderers
+    async function loadAllData() {
+      try {
+        const [profil, cv, jasa, tools, karya, contact, dock] = await Promise.all([
+          fetchSheet(SHEETS.profil),
+          fetchSheet(SHEETS.cv),
+          fetchSheet(SHEETS.jasa),
+          fetchSheet(SHEETS.tools),
+          fetchSheet(SHEETS.karya),
+          fetchSheet(SHEETS.contact),
+          fetchSheet(SHEETS.dock)
+        ]);
+
+        renderProfil(profil[0] || {});
+        renderCV(cv);
+        renderJasa(jasa);
+        renderTools(tools);
+        renderKarya(karya);
+        renderContact(contact);
+        renderDock(dock);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderProfil(p) {
+      const nama = p.Nama || "Allen Ferdiansyah";
+      document.getElementById("nav-name").textContent = nama;
+      if (p.Status) document.getElementById("nav-status").textContent = p.Status;
+
+      const avatarHTML = p.Foto_URL
+        ? `<img src="${p.Foto_URL}" alt="${nama}" />`
+        : nama.split(" ").map(n => n[0]).slice(0, 2).join("");
+
+      document.getElementById("body-about").innerHTML = `
+        <div class="profile-hero">
+          <div class="avatar">${avatarHTML}</div>
+          <div class="hero-text">
+            <h1>${nama}</h1>
+            <div class="hero-headline">${p.Headline || ""}</div>
+            <div class="hero-loc">📍 ${p.Lokasi || "Indonesia"}</div>
+          </div>
+        </div>
+        <div class="bio-box">${p.Bio || ""}</div>
+        <div class="quick-actions">
+          <button class="btn btn-primary" onclick="openWindow('cv')">📄 Lihat CV Lengkap</button>
+          <button class="btn" onclick="openWindow('jasa')">💼 Layanan & Jasa</button>
+          <button class="btn" onclick="openWindow('tools')">🛠️ Tools & Proyek</button>
+          <button class="btn" onclick="openWindow('karya')">🎼 Galeri Karya</button>
+          <button class="btn" onclick="openWindow('contact')">✉️ Hubungi Saya</button>
+        </div>
+      `;
+    }
+
+    function renderCV(rows) {
+      const groups = {};
+      rows.forEach(r => {
+        const sec = r.Bagian || "Lainnya";
+        if (!groups[sec]) groups[sec] = [];
+        groups[sec].push(r);
+      });
+
+      let html = "";
+      for (const [bagian, items] of Object.entries(groups)) {
+        html += `<div class="section-title">${bagian}</div>`;
+        items.forEach(item => {
+          html += `
+            <div class="cv-entry">
+              <div class="cv-header">
+                <div>
+                  <div class="item-title">${item.Judul}</div>
+                  ${item.Subjudul ? `<div class="item-sub">${item.Subjudul}</div>` : ""}
+                </div>
+                ${item.Periode ? `<span class="cv-period">${item.Periode}</span>` : ""}
+              </div>
+              ${item.Deskripsi ? `<div class="item-desc" style="margin-top:6px;">${item.Deskripsi}</div>` : ""}
+            </div>
+          `;
+        });
+      }
+      document.getElementById("body-cv").innerHTML = html || "<p>Belum ada data CV.</p>";
+    }
+
+    function renderJasa(rows) {
+      const cards = rows.map(r => {
+        const waText = encodeURIComponent(r.Pesan_WA || `Halo Allen, saya tertarik dengan jasa ${r.Nama_Jasa}`);
+        const waLink = `https://wa.me/${WA_NUMBER}?text=${waText}`;
+        return `
+          <div class="item-card">
+            <div>
+              <div class="item-meta">
+                <span>${r.Kategori || "Jasa"}</span>
+                <span>${r.Harga_Mulai || ""}</span>
+              </div>
+              <div class="item-title">${r.Nama_Jasa}</div>
+              <p class="item-desc" style="margin-top:8px;">${r.Deskripsi}</p>
+            </div>
+            <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center;">Pesan via WhatsApp ↗</a>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("body-jasa").innerHTML = `<div class="grid-cards">${cards}</div>`;
+    }
+
+    function renderTools(rows) {
+      const cards = rows.map(r => {
+        const hasLink = r.Link_Demo && r.Link_Demo !== "#";
+        return `
+          <div class="item-card">
+            <div>
+              <div class="item-meta">
+                <span>${r.Kategori || "Project"}</span>
+                <span>${r.Tahun || ""}</span>
+              </div>
+              <div class="item-title">${r.Nama_Tool}</div>
+              <p class="item-desc" style="margin-top:8px;">${r.Deskripsi}</p>
+            </div>
+            ${hasLink
+              ? `<a href="${r.Link_Demo}" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center;">Buka Aplikasi / Detail ↗</a>`
+              : `<span class="btn" style="justify-content:center; opacity:0.6; cursor:default;">Tautan Segera Hadir</span>`
+            }
+          </div>
+        `;
+      }).join("");
+      document.getElementById("body-tools").innerHTML = `<div class="grid-cards">${cards}</div>`;
+    }
+
+    function renderKarya(rows) {
+      const cards = rows.map(r => {
+        const hasLink = r.Link_File && r.Link_File !== "#";
+        return `
+          <div class="item-card">
+            <div>
+              <div class="item-meta">
+                <span>${r.Jenis || "Karya"}</span>
+                <span>${r.Tahun || ""}</span>
+              </div>
+              <div class="item-title">${r.Judul_Karya}</div>
+              <p class="item-desc" style="margin-top:8px;">${r.Deskripsi}</p>
+            </div>
+            ${hasLink
+              ? `<a href="${r.Link_File}" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center;">Lihat / Unduh Karya ↗</a>`
+              : `<span class="btn" style="justify-content:center; opacity:0.6; cursor:default;">Arsip Segera Diunggah</span>`
+            }
+          </div>
+        `;
+      }).join("");
+      document.getElementById("body-karya").innerHTML = `<div class="grid-cards">${cards}</div>`;
+    }
+
+    function renderContact(rows) {
+      const cards = rows.map(r => `
+        <a href="${r.URL}" target="_blank" rel="noopener" class="item-card" style="text-decoration:none; color:inherit;">
+          <div class="item-meta"><span>${r.Platform}</span><span>↗</span></div>
+          <div class="item-title" style="font-size:14px;">${r.Label}</div>
+        </a>
+      `).join("");
+      document.getElementById("body-contact").innerHTML = `
+        <p class="item-desc" style="margin-bottom:14px;">Silakan hubungi saya melalui kanal berikut untuk diskusi kerja sama, layanan jasa, maupun proyek digital:</p>
+        <div class="grid-cards">${cards}</div>
+      `;
+    }
+
+    function renderDock(rows) {
+      const visible = rows
+        .filter(r => (r.Tampil || "").toUpperCase() === "YA")
+        .sort((a, b) => Number(a.Urutan || 99) - Number(b.Urutan || 99));
+
+      const dockHTML = visible.map(item => {
+        const svg = ICONS[item.Ikon] || ICONS.folder;
+        return `
+          <div class="dock-item" data-target="${item.Target_Window}" onclick="openWindow('${item.Target_Window}')">
+            <div class="dock-icon">${svg}</div>
+            <span class="dock-label">${item.Label}</span>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("floatingDock").innerHTML = dockHTML;
+      updateDockIndicators();
+    }
+
+    loadAllData();
+  </script>
+</body>
+</html>
