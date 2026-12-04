@@ -4,33 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Allen Ferdiansyah — Personal OS</title>
+  <meta name="description" content="Portofolio pribadi, CV interaktif, layanan jasa, tools digital, dan galeri karya aransemen paduan suara oleh Allen Ferdiansyah, S.Pd." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- GSAP, ScrollTrigger & Lenis Smooth Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
   <style>
     :root {
       --bg-base: #0b111a;
       --bg-gradient: radial-gradient(circle at 20% 20%, #16263d 0%, #0b111a 60%, #070b11 100%);
       --grid-color: rgba(148, 163, 184, 0.06);
-      --glass-bg: rgba(20, 29, 43, 0.72);
-      --glass-header: rgba(15, 22, 34, 0.85);
+      --glass-bg: rgba(20, 29, 43, 0.74);
+      --glass-header: rgba(15, 22, 34, 0.88);
       --glass-border: rgba(255, 255, 255, 0.12);
       --card-bg: rgba(255, 255, 255, 0.04);
-      --card-hover: rgba(255, 255, 255, 0.08);
+      --card-hover: rgba(255, 255, 255, 0.09);
       --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.15);
       --shadow-win: 0 24px 60px rgba(0, 0, 0, 0.55);
-      --dock-bg: rgba(15, 23, 42, 0.72);
+      --dock-bg: rgba(15, 23, 42, 0.75);
     }
 
     [data-theme="light"] {
       --bg-base: #e2e8f0;
       --bg-gradient: radial-gradient(circle at 20% 20%, #f8fafc 0%, #e2e8f0 60%, #cbd5e1 100%);
       --grid-color: rgba(15, 23, 42, 0.06);
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-header: rgba(241, 245, 249, 0.9);
+      --glass-bg: rgba(255, 255, 255, 0.8);
+      --glass-header: rgba(241, 245, 249, 0.92);
       --glass-border: rgba(15, 23, 42, 0.12);
       --card-bg: rgba(15, 23, 42, 0.04);
       --card-hover: rgba(15, 23, 42, 0.08);
@@ -39,7 +46,7 @@
       --accent: #0284c7;
       --accent-soft: rgba(2, 132, 199, 0.12);
       --shadow-win: 0 20px 50px rgba(15, 23, 42, 0.16);
-      --dock-bg: rgba(255, 255, 255, 0.78);
+      --dock-bg: rgba(255, 255, 255, 0.8);
     }
 
     * {
@@ -190,11 +197,12 @@
       border-radius: 10px;
       cursor: pointer;
       text-align: center;
-      transition: 0.2s;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s;
     }
 
     .folder-item:hover {
       background: var(--card-hover);
+      transform: translateY(-3px) scale(1.04);
     }
 
     .folder-icon {
@@ -239,12 +247,10 @@
       flex-direction: column;
       overflow: hidden;
       z-index: 10;
-      transition: width 0.2s, height 0.2s;
     }
 
     .window.active {
       display: flex;
-      animation: popIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .window.maximized {
@@ -253,11 +259,6 @@
       transform: none !important;
       width: calc(100vw - 16px) !important;
       height: calc(100vh - 105px) !important;
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateX(-50%) scale(0.96); }
-      to { opacity: 1; transform: translateX(-50%) scale(1); }
     }
 
     .window-header {
@@ -287,6 +288,11 @@
       border-radius: 50%;
       border: none;
       cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .tl:hover {
+      transform: scale(1.15);
     }
 
     .tl-close { background: #ff5f56; }
@@ -300,13 +306,17 @@
       font-weight: 500;
     }
 
-    /* Scrollable Window Content */
+    /* Scrollable Window Content (Lenis Wrapper) */
     .window-body {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 28px;
+      position: relative;
       user-select: text;
       line-height: 1.6;
+    }
+
+    .window-content {
+      padding: 24px 28px 36px;
     }
 
     .window-body::-webkit-scrollbar {
@@ -324,6 +334,12 @@
 
     .window-body::-webkit-scrollbar-thumb:hover {
       background: rgba(148, 163, 184, 0.5);
+    }
+
+    /* Word-by-word animation span */
+    .word-unit {
+      display: inline-block;
+      will-change: transform, opacity;
     }
 
     /* Profile Layout */
@@ -349,6 +365,7 @@
       flex-shrink: 0;
       overflow: hidden;
       border: 2px solid var(--glass-border);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.25);
     }
 
     .avatar img {
@@ -404,12 +421,13 @@
       border: 1px solid var(--glass-border);
       background: var(--card-bg);
       color: var(--text-primary);
-      transition: 0.2s;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
     }
 
     .btn:hover {
       background: var(--card-hover);
-      transform: translateY(-1px);
+      border-color: var(--accent);
+      transform: translateY(-2px);
     }
 
     .btn-primary {
@@ -420,8 +438,9 @@
     }
 
     .btn-primary:hover {
-      opacity: 0.92;
+      opacity: 0.94;
       background: var(--accent);
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.35);
     }
 
     /* Cards & Sections */
@@ -431,7 +450,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
-      margin: 20px 0 10px;
+      margin: 22px 0 12px;
       padding-bottom: 4px;
       border-bottom: 1px solid var(--glass-border);
     }
@@ -446,20 +465,48 @@
       gap: 14px;
     }
 
-    .item-card {
+    /* Motion Card Styling */
+    .item-card, .cv-entry {
       background: var(--card-bg);
       border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 15px;
+      border-radius: 11px;
+      position: relative;
+      overflow: hidden;
+      will-change: transform, opacity;
+      transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .item-card {
+      padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
-      transition: 0.2s;
+      gap: 12px;
     }
 
-    .item-card:hover {
+    .cv-entry {
+      padding: 14px 16px;
+      margin-bottom: 11px;
+    }
+
+    .item-card::before, .cv-entry::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(350px circle at var(--mx, 50%) var(--my, 50%), var(--accent-soft), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .item-card:hover::before, .cv-entry:hover::before {
+      opacity: 1;
+    }
+
+    .item-card:hover, .cv-entry:hover {
+      border-color: rgba(56, 189, 248, 0.45);
       background: var(--card-hover);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
     }
 
     .item-meta {
@@ -488,14 +535,6 @@
       font-size: 13px;
       color: var(--text-secondary);
       white-space: pre-line;
-    }
-
-    .cv-entry {
-      background: var(--card-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 10px;
     }
 
     .cv-header {
@@ -544,21 +583,22 @@
       border-radius: 12px;
       cursor: pointer;
       color: var(--text-primary);
-      transition: transform 0.18s ease, background 0.18s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
       position: relative;
     }
 
     .dock-item:hover {
-      transform: translateY(-5px) scale(1.06);
+      transform: translateY(-6px) scale(1.08);
       background: var(--card-hover);
     }
 
     .dock-item.open::after {
       content: '';
-      width: 4px;
-      height: 4px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
       position: absolute;
       bottom: 1px;
     }
@@ -600,7 +640,7 @@
         width: calc(100vw - 24px);
         height: calc(100vh - 210px);
       }
-      .window-body { padding: 16px; }
+      .window-content { padding: 16px 16px 28px; }
       .dock { gap: 4px; padding: 6px 10px; }
       .dock-item { padding: 5px 7px; }
     }
@@ -676,8 +716,10 @@
         <span class="window-title">Profil — Allen_OS</span>
         <span style="width:44px"></span>
       </div>
-      <div class="window-body" id="body-about">
-        <div class="loader">Memuat data dari Google Sheets...</div>
+      <div class="window-body" id="scroll-about">
+        <div class="window-content" id="body-about">
+          <div class="loader">Memuat data dari Google Sheets...</div>
+        </div>
       </div>
     </section>
 
@@ -691,8 +733,10 @@
         <span class="window-title">CV_Allen_Ferdiansyah.app</span>
         <span style="width:44px"></span>
       </div>
-      <div class="window-body" id="body-cv">
-        <div class="loader">Memuat Curriculum Vitae...</div>
+      <div class="window-body" id="scroll-cv">
+        <div class="window-content" id="body-cv">
+          <div class="loader">Memuat Curriculum Vitae...</div>
+        </div>
       </div>
     </section>
 
@@ -706,8 +750,10 @@
         <span class="window-title">Layanan_&_Jasa — Finder</span>
         <span style="width:44px"></span>
       </div>
-      <div class="window-body" id="body-jasa">
-        <div class="loader">Memuat katalog jasa...</div>
+      <div class="window-body" id="scroll-jasa">
+        <div class="window-content" id="body-jasa">
+          <div class="loader">Memuat katalog jasa...</div>
+        </div>
       </div>
     </section>
 
@@ -721,8 +767,10 @@
         <span class="window-title">Tools_&_Projects — Finder</span>
         <span style="width:44px"></span>
       </div>
-      <div class="window-body" id="body-tools">
-        <div class="loader">Memuat daftar tools & proyek...</div>
+      <div class="window-body" id="scroll-tools">
+        <div class="window-content" id="body-tools">
+          <div class="loader">Memuat daftar tools & proyek...</div>
+        </div>
       </div>
     </section>
 
@@ -736,8 +784,10 @@
         <span class="window-title">Galeri_Karya — Finder</span>
         <span style="width:44px"></span>
       </div>
-      <div class="window-body" id="body-karya">
-        <div class="loader">Memuat galeri karya & partitur...</div>
+      <div class="window-body" id="scroll-karya">
+        <div class="window-content" id="body-karya">
+          <div class="loader">Memuat galeri karya & partitur...</div>
+        </div>
       </div>
     </section>
 
@@ -751,8 +801,10 @@
         <span class="window-title">Contact — Connect</span>
         <span style="width:44px"></span>
       </div>
-      <div class="window-body" id="body-contact">
-        <div class="loader">Memuat tautan kontak...</div>
+      <div class="window-body" id="scroll-contact">
+        <div class="window-content" id="body-contact">
+          <div class="loader">Memuat tautan kontak...</div>
+        </div>
       </div>
     </section>
 
@@ -764,6 +816,8 @@
   </div>
 
   <script>
+    gsap.registerPlugin(ScrollTrigger);
+
     // Konfigurasi Link CSV Google Sheets
     const SHEETS = {
       profil: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRxiz7Fg2OgK_TAEwrhCcalEHWwHtXQWZFAdk2sgCD4W4Tdcf9JANIOznGWECjIxZUKbdJv0rRWSCpF/pub?gid=488825188&single=true&output=csv",
@@ -778,6 +832,140 @@
     const WA_NUMBER = "6287868768631";
     let zIndexCounter = 20;
     let activeWinId = "about";
+    const lenisInstances = {};
+
+    // Inisialisasi Lenis Smooth Scroll untuk setiap jendela
+    function initLenisForWindows() {
+      const winKeys = ["about", "cv", "jasa", "tools", "karya", "contact"];
+      winKeys.forEach(key => {
+        const wrapper = document.getElementById(`scroll-${key}`);
+        const content = document.getElementById(`body-${key}`);
+        if (!wrapper || !content) return;
+
+        const lenis = new Lenis({
+          wrapper: wrapper,
+          content: content,
+          duration: 1.15,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+          wheelMultiplier: 0.95
+        });
+
+        lenis.on("scroll", ScrollTrigger.update);
+        lenisInstances[key] = lenis;
+      });
+
+      gsap.ticker.add((time) => {
+        Object.values(lenisInstances).forEach(lenis => lenis.raf(time * 1000));
+      });
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // Pemecah teks menjadi span kata per kata (Word-by-Word Splitter)
+    function splitWordsHTML(text) {
+      if (!text) return "";
+      return text.split(/(\s+)/).map(part => {
+        if (part.trim() === "") return part;
+        return `<span class="word-unit">${part}</span>`;
+      }).join("");
+    }
+
+    // Animasi GSAP + ScrollTrigger untuk isi jendela
+    function animateWindowContent(key) {
+      const scroller = document.getElementById(`scroll-${key}`);
+      const container = document.getElementById(`body-${key}`);
+      if (!scroller || !container) return;
+
+      // Bersihkan ScrollTrigger lama pada scroller ini
+      ScrollTrigger.getAll().forEach(st => {
+        if (st.vars && st.vars.scroller === scroller) st.kill();
+      });
+
+      // Animasi judul section
+      container.querySelectorAll(".section-title").forEach(title => {
+        gsap.fromTo(title,
+          { opacity: 0, x: -16 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.5,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: title,
+              scroller: scroller,
+              start: "top 92%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      });
+
+      // Animasi masuk kartu (Card Entrance)
+      const cards = container.querySelectorAll(".item-card, .cv-entry");
+      cards.forEach((card, idx) => {
+        gsap.fromTo(card,
+          { opacity: 0, y: 24, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.55,
+            delay: (idx % 3) * 0.06,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: card,
+              scroller: scroller,
+              start: "top 92%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+
+        // Interaksi Hover Motion + Radial Spotlight
+        card.addEventListener("mousemove", (e) => {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+          card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+        });
+
+        card.addEventListener("mouseenter", () => {
+          gsap.to(card, { y: -4, scale: 1.015, duration: 0.28, ease: "power2.out" });
+        });
+
+        card.addEventListener("mouseleave", () => {
+          gsap.to(card, { y: 0, scale: 1, duration: 0.35, ease: "elastic.out(1, 0.65)" });
+        });
+      });
+
+      // Animasi teks muncul per kata (Word-by-word reveal)
+      container.querySelectorAll(".reveal-words").forEach(block => {
+        const words = block.querySelectorAll(".word-unit");
+        if (!words.length) return;
+
+        gsap.fromTo(words,
+          { opacity: 0, y: 8, filter: "blur(3px)" },
+          {
+            opacity: 1,
+            y: 0,
+            filter: "blur(0px)",
+            duration: 0.38,
+            stagger: 0.022,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: block,
+              scroller: scroller,
+              start: "top 94%",
+              toggleActions: "play none none reverse"
+            }
+          }
+        );
+      });
+
+      if (lenisInstances[key]) {
+        lenisInstances[key].resize();
+      }
+      ScrollTrigger.refresh();
+    }
 
     // SVG Icon Map
     const ICONS = {
@@ -817,23 +1005,45 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Window Management
+    // Window Management with GSAP Window Pop
     function openWindow(id) {
       const win = document.getElementById(`win-${id}`);
       if (!win) return;
+      const wasHidden = !win.classList.contains("active");
       win.classList.add("active");
       focusWindow(id);
+
+      if (wasHidden) {
+        gsap.fromTo(win,
+          { opacity: 0, scale: 0.94, y: 14 },
+          { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: "back.out(1.4)" }
+        );
+      }
+
+      if (lenisInstances[id]) {
+        lenisInstances[id].scrollTo(0, { immediate: true });
+      }
+      setTimeout(() => animateWindowContent(id), 40);
     }
 
     function closeWindow(id) {
       const win = document.getElementById(`win-${id}`);
       if (!win) return;
-      win.classList.remove("active");
-      if (activeWinId === id) {
-        const remaining = Array.from(document.querySelectorAll(".window.active"));
-        activeWinId = remaining.length ? remaining[remaining.length - 1].id.replace("win-", "") : null;
-      }
-      updateDockIndicators();
+      gsap.to(win, {
+        opacity: 0,
+        scale: 0.95,
+        duration: 0.18,
+        ease: "power2.in",
+        onComplete: () => {
+          win.classList.remove("active");
+          gsap.set(win, { opacity: 1, scale: 1 });
+          if (activeWinId === id) {
+            const remaining = Array.from(document.querySelectorAll(".window.active"));
+            activeWinId = remaining.length ? remaining[remaining.length - 1].id.replace("win-", "") : null;
+          }
+          updateDockIndicators();
+        }
+      });
     }
 
     function focusWindow(id) {
@@ -848,6 +1058,11 @@
     function toggleMaximize(winId) {
       const win = document.getElementById(winId);
       win.classList.toggle("maximized");
+      const key = winId.replace("win-", "");
+      setTimeout(() => {
+        if (lenisInstances[key]) lenisInstances[key].resize();
+        ScrollTrigger.refresh();
+      }, 220);
     }
 
     function updateDockIndicators() {
@@ -886,7 +1101,7 @@
 
     document.addEventListener("mouseup", () => { dragEl = null; });
 
-    // Robust CSV Parser (supports quoted newlines & commas)
+    // Robust CSV Parser
     function parseCSV(text) {
       const rows = [];
       let row = [], val = "", inQuotes = false;
@@ -922,6 +1137,17 @@
 
     // Renderers
     async function loadAllData() {
+      initLenisForWindows();
+
+      // Animasi masuk awal folder desktop & dock
+      gsap.from(".folder-item", {
+        opacity: 0,
+        x: 24,
+        stagger: 0.08,
+        duration: 0.55,
+        ease: "power3.out"
+      });
+
       try {
         const [profil, cv, jasa, tools, karya, contact, dock] = await Promise.all([
           fetchSheet(SHEETS.profil),
@@ -940,6 +1166,8 @@
         renderKarya(karya);
         renderContact(contact);
         renderDock(dock);
+
+        setTimeout(() => animateWindowContent("about"), 50);
       } catch (err) {
         console.error(err);
       }
@@ -958,12 +1186,12 @@
         <div class="profile-hero">
           <div class="avatar">${avatarHTML}</div>
           <div class="hero-text">
-            <h1>${nama}</h1>
-            <div class="hero-headline">${p.Headline || ""}</div>
+            <h1 class="reveal-words">${splitWordsHTML(nama)}</h1>
+            <div class="hero-headline reveal-words">${splitWordsHTML(p.Headline || "")}</div>
             <div class="hero-loc">📍 ${p.Lokasi || "Indonesia"}</div>
           </div>
         </div>
-        <div class="bio-box">${p.Bio || ""}</div>
+        <div class="bio-box reveal-words">${splitWordsHTML(p.Bio || "")}</div>
         <div class="quick-actions">
           <button class="btn btn-primary" onclick="openWindow('cv')">📄 Lihat CV Lengkap</button>
           <button class="btn" onclick="openWindow('jasa')">💼 Layanan & Jasa</button>
@@ -990,12 +1218,12 @@
             <div class="cv-entry">
               <div class="cv-header">
                 <div>
-                  <div class="item-title">${item.Judul}</div>
+                  <div class="item-title reveal-words">${splitWordsHTML(item.Judul)}</div>
                   ${item.Subjudul ? `<div class="item-sub">${item.Subjudul}</div>` : ""}
                 </div>
                 ${item.Periode ? `<span class="cv-period">${item.Periode}</span>` : ""}
               </div>
-              ${item.Deskripsi ? `<div class="item-desc" style="margin-top:6px;">${item.Deskripsi}</div>` : ""}
+              ${item.Deskripsi ? `<div class="item-desc reveal-words" style="margin-top:6px;">${splitWordsHTML(item.Deskripsi)}</div>` : ""}
             </div>
           `;
         });
@@ -1014,8 +1242,8 @@
                 <span>${r.Kategori || "Jasa"}</span>
                 <span>${r.Harga_Mulai || ""}</span>
               </div>
-              <div class="item-title">${r.Nama_Jasa}</div>
-              <p class="item-desc" style="margin-top:8px;">${r.Deskripsi}</p>
+              <div class="item-title reveal-words">${splitWordsHTML(r.Nama_Jasa)}</div>
+              <p class="item-desc reveal-words" style="margin-top:8px;">${splitWordsHTML(r.Deskripsi)}</p>
             </div>
             <a href="${waLink}" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center;">Pesan via WhatsApp ↗</a>
           </div>
@@ -1034,8 +1262,8 @@
                 <span>${r.Kategori || "Project"}</span>
                 <span>${r.Tahun || ""}</span>
               </div>
-              <div class="item-title">${r.Nama_Tool}</div>
-              <p class="item-desc" style="margin-top:8px;">${r.Deskripsi}</p>
+              <div class="item-title reveal-words">${splitWordsHTML(r.Nama_Tool)}</div>
+              <p class="item-desc reveal-words" style="margin-top:8px;">${splitWordsHTML(r.Deskripsi)}</p>
             </div>
             ${hasLink
               ? `<a href="${r.Link_Demo}" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center;">Buka Aplikasi / Detail ↗</a>`
@@ -1057,8 +1285,8 @@
                 <span>${r.Jenis || "Karya"}</span>
                 <span>${r.Tahun || ""}</span>
               </div>
-              <div class="item-title">${r.Judul_Karya}</div>
-              <p class="item-desc" style="margin-top:8px;">${r.Deskripsi}</p>
+              <div class="item-title reveal-words">${splitWordsHTML(r.Judul_Karya)}</div>
+              <p class="item-desc reveal-words" style="margin-top:8px;">${splitWordsHTML(r.Deskripsi)}</p>
             </div>
             ${hasLink
               ? `<a href="${r.Link_File}" target="_blank" rel="noopener" class="btn btn-primary" style="justify-content:center;">Lihat / Unduh Karya ↗</a>`
@@ -1078,7 +1306,7 @@
         </a>
       `).join("");
       document.getElementById("body-contact").innerHTML = `
-        <p class="item-desc" style="margin-bottom:14px;">Silakan hubungi saya melalui kanal berikut untuk diskusi kerja sama, layanan jasa, maupun proyek digital:</p>
+        <p class="item-desc reveal-words" style="margin-bottom:14px;">${splitWordsHTML("Silakan hubungi saya melalui kanal berikut untuk diskusi kerja sama, layanan jasa, maupun proyek digital:")}</p>
         <div class="grid-cards">${cards}</div>
       `;
     }
@@ -1100,6 +1328,14 @@
 
       document.getElementById("floatingDock").innerHTML = dockHTML;
       updateDockIndicators();
+
+      gsap.from(".dock-item", {
+        opacity: 0,
+        y: 20,
+        stagger: 0.05,
+        duration: 0.45,
+        ease: "back.out(1.6)"
+      });
     }
 
     loadAllData();
