@@ -276,7 +276,7 @@
       will-change: transform, opacity;
     }
 
-    /* Clean Profile Layout (No Redundant Buttons) */
+    /* Clean Profile Layout */
     .profile-hero {
       display: flex;
       align-items: center;
@@ -506,6 +506,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 4px;
       padding: 6px 10px;
       border-radius: 12px;
@@ -1207,13 +1208,10 @@
       document.getElementById("floatingDock").innerHTML = dockHTML;
       updateDockIndicators();
 
-      gsap.from(".dock-item", {
-        opacity: 0,
-        y: 20,
-        stagger: 0.05,
-        duration: 0.45,
-        ease: "back.out(1.6)"
-      });
+      gsap.fromTo(".dock-item",
+        { opacity: 0, y: 14 },
+        { opacity: 1, y: 0, stagger: 0.05, duration: 0.4, ease: "power2.out", clearProps: "transform" }
+      );
     }
 
     loadAllData();
